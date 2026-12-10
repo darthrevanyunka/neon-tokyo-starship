@@ -3,11 +3,7 @@
 A neon green [Starship](https://starship.rs) prompt that tells you when a
 project expects a different Java version than the one on your PATH.
 
-<!-- Replace with a real screenshot: docs/screenshot.png -->
-```
-░▒▓ 󰀵 you  …/billing-service   main  ☕ v21.0.13  ⚠ wants 17   22:47
-❯
-```
+![Neon Tokyo prompt: a Java 17 project on JDK 21 shows a pink "wants 17" warning](docs/screenshot.png)
 
 ## Why
 
