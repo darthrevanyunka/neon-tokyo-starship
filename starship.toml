@@ -1,0 +1,171 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Neon Tokyo: the tokyo-night layout, repainted neon green with a hot-pink accent.
+
+format = """
+[░▒▓](neon)\
+$os\
+$username\
+[](bg:mint fg:neon)\
+$directory\
+[](fg:mint bg:moss)\
+$git_branch\
+$git_status\
+[](fg:moss bg:deep)\
+$nodejs\
+$java\
+${custom.java_wants}\
+$python\
+$rust\
+$golang\
+$package\
+$status\
+$docker_context\
+$memory_usage\
+[](fg:deep bg:night)\
+$cmd_duration\
+$time\
+[ ](fg:night)\
+\n$character"""
+
+palette = 'neon_tokyo'
+
+[palettes.neon_tokyo]
+neon = '#39ff14'
+mint = '#00e5a0'
+moss = '#0f3d2e'
+deep = '#0a2620'
+night = '#061410'
+ink = '#03110a'
+glow = '#b6ffb0'
+pink = '#ff2a6d'
+
+[os]
+style = "bg:neon fg:ink"
+format = "[ $symbol ]($style)"
+disabled = false
+
+[os.symbols]
+Windows = "󰍲"
+Ubuntu = "󰕈"
+Macos = "󰀵"
+Linux = "󰌽"
+Debian = "󰣚"
+
+[username]
+show_always = true
+style_user = "bg:neon fg:ink bold"
+style_root = "bg:pink fg:ink bold"
+format = '[$user ]($style)'
+
+[directory]
+style = "fg:ink bg:mint bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = true
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Pictures" = " "
+"workspace" = "󰲋 "
+
+[git_branch]
+symbol = ""
+style = "bg:moss"
+format = '[[ $symbol $branch ](fg:neon bg:moss)]($style)'
+
+[git_status]
+style = "bg:moss"
+format = '[[($all_status$ahead_behind )](fg:pink bg:moss)]($style)'
+
+[nodejs]
+# Turns pink when package.json "engines" asks for a different Node version.
+symbol = ""
+style = "bg:deep fg:mint"
+not_capable_style = "bg:deep fg:pink bold"
+format = '[ $symbol ($version) ]($style)'
+detect_extensions = []
+
+[java]
+# Only in a real Java project, not next to a stray .java file.
+symbol = "☕"
+style = "bg:deep"
+format = '[[ $symbol ($version) ](fg:mint bg:deep)]($style)'
+detect_extensions = []
+detect_files = ['pom.xml', 'build.gradle', 'build.gradle.kts', '.java-version', '.sdkmanrc']
+
+# Shows "wants N" only when the project's Java version differs from the JDK on PATH.
+[custom.java_wants]
+# No detect_files here: Starship ORs it with `when`, so the warning would always show.
+shell = ['sh']
+when = '''
+[ -f pom.xml ] || [ -f build.gradle ] || [ -f build.gradle.kts ] || exit 1
+want=$(grep -hoE '<(java\.version|maven\.compiler\.release|maven\.compiler\.source|release)>[0-9.]+' pom.xml 2>/dev/null | head -1 | sed 's/.*>//; s/^1\.//')
+[ -z "$want" ] && want=$(grep -hoE 'JavaLanguageVersion\.of\( *[0-9]+|(source|target)Compatibility *= *[^0-9]*[0-9._]+' build.gradle build.gradle.kts 2>/dev/null | head -1 | grep -oE '[0-9]+([._][0-9]+)?$' | sed 's/^1[._]//; s/_.*//')
+have=$(java -version 2>&1 | head -1 | grep -oE '"[0-9.]+' | tr -d '"' | sed 's/^1\.//; s/\..*//')
+[ -n "$want" ] && [ -n "$have" ] && [ "$want" != "$have" ]
+'''
+command = '''
+want=$(grep -hoE '<(java\.version|maven\.compiler\.release|maven\.compiler\.source|release)>[0-9.]+' pom.xml 2>/dev/null | head -1 | sed 's/.*>//; s/^1\.//')
+[ -z "$want" ] && want=$(grep -hoE 'JavaLanguageVersion\.of\( *[0-9]+|(source|target)Compatibility *= *[^0-9]*[0-9._]+' build.gradle build.gradle.kts 2>/dev/null | head -1 | grep -oE '[0-9]+([._][0-9]+)?$' | sed 's/^1[._]//; s/_.*//')
+echo "$want"
+'''
+format = '[[ ⚠ wants $output ](fg:pink bg:deep bold)]($style)'
+style = "bg:deep"
+
+[python]
+symbol = ""
+style = "bg:deep"
+format = '[[ $symbol ($version) ](fg:mint bg:deep)]($style)'
+detect_extensions = []
+
+[rust]
+symbol = ""
+style = "bg:deep"
+format = '[[ $symbol ($version) ](fg:mint bg:deep)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:deep"
+format = '[[ $symbol ($version) ](fg:mint bg:deep)]($style)'
+
+[package]
+symbol = "󰏗"
+style = "bg:deep"
+format = '[[ $symbol $version ](fg:glow bg:deep)]($style)'
+display_private = true
+
+[status]
+disabled = false
+symbol = "✘"
+style = "bg:deep"
+format = '[[ $symbol $status ](fg:pink bg:deep bold)]($style)'
+
+[docker_context]
+symbol = ""
+style = "bg:deep"
+format = '[[ $symbol $context ](fg:mint bg:deep)]($style)'
+
+[memory_usage]
+disabled = false
+threshold = 80
+symbol = "󰍛"
+style = "bg:deep"
+format = '[[ $symbol ${ram_pct} ](fg:pink bg:deep)]($style)'
+
+[cmd_duration]
+min_time = 2000
+style = "bg:night"
+format = '[[ 󱦟 $duration ](fg:pink bg:night)]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:night"
+format = '[[  $time ](fg:glow bg:night)]($style)'
+
+[character]
+success_symbol = '[❯](bold fg:neon)'
+error_symbol = '[❯](bold fg:pink)'
